@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/sign.sh : takes the unsigned bundle of the newest commit on main from GitHub (the check must have passed), signs it with the upload key of this computer, and proves both.
-cd "$(dirname "$0")/.." || exit 1; set -e; P=.keystore/release-signing.properties; O=build/play; C=$(git rev-parse HEAD); [ -f $P ]
+cd "$(dirname "$0")/.." || exit 1; set -e; P=.keystore/release-signing.properties; O=build/play; C=$(git log -1 --format=%H -- . ':!docs/*.md'); [ -f $P ]
 [ -z "$(git status --porcelain)" ] || { echo "there are changes that are not committed"; exit 1; }
 R=$(gh run list -w check -c "$C" -L 1 --json databaseId,conclusion --jq '.[]|select(.conclusion=="success")|.databaseId'); [ -n "$R" ] || { echo "no passed check for $C"; exit 1; }
 rm -rf $O; mkdir -p $O; gh run download "$R" -n bundle -D $O
