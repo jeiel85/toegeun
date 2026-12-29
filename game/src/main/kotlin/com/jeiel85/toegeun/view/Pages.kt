@@ -69,7 +69,7 @@ internal class Pages(private val g: Game) {
         val p = page("유실물", 13.3f, "${r.items}/${Lost.ALL}"); val step = (p.y - p.low - .25f) / Lost.SHELVES; val size = min(1.35f, step - .65f)
         for (k in 0 until Lost.SHELVES) {
             val y = p.y - step * k; val full = r.shelf(k); val (name, gives) = Words.shelves[k]; ui.title(name, p.x, y - .18f, .38f, align = Align.left); ui.words(gives, p.right, y - .18f, .33f, if (full) Ink.LEAF else Ink.GREY, Align.right)
-            for (j in 0 until Lost.EACH) { val i = k * Lost.EACH + j; val cx = p.x + p.w * (j + .5f) / 4; val cy = y - .42f - size / 2; val n = r.found[i]; kit.card(cx - p.w / 8 + .08f, cy - size / 2 - .02f, p.w / 4 - .16f, size, ui.px, if (n > 0) Ink.CREAM else Ink.SAND, if (n > 0) 1f else .55f, round = .6f); ui.fit("lost$i", cx, cy + .08f, size * .82f, size * .74f, if (n > 0) Color.WHITE else Ink.TEAL, if (n > 0) 1f else .22f); if (n > 0) ui.words(Words.items[i], cx, cy - size / 2 + .13f, .20f, Ink.NIGHT, within = p.w / 4 - .3f) }
+            for (j in 0 until Lost.EACH) { val i = k * Lost.EACH + j; val cx = p.x + p.w * (j + .5f) / 4; val cy = y - .42f - size / 2; val n = r.found[i]; kit.card(cx - p.w / 8 + .08f, cy - size / 2 - .02f, p.w / 4 - .16f, size, ui.px, if (n > 0) Ink.CREAM else Ink.SAND, if (n > 0) 1f else .55f, round = .6f); ui.fit("lost$i", cx, cy + .14f, size * .82f, size * .68f, if (n > 0) Color.WHITE else Ink.TEAL, if (n > 0) 1f else .22f); if (n > 0) ui.words(Words.items[i], cx, cy - size / 2 + .20f, .20f, Ink.NIGHT, within = p.w / 4 - .3f) }
             kit.box(p.x, y - .46f - size, p.w, .07f, if (full) Ink.LAMP else Ink.GREY, .8f)
         }
     }

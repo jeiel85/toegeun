@@ -64,6 +64,8 @@ fun main(args: Array<String>) {
                 "star" -> { set(21f) { sample(6, 110, at = it) }; wait(.5f); game.scene.drop(); shot(what, 1.4f) }
                 "tap" -> { set(21f) { sample(6, 110, at = it) }; wait(1f); repeat(3) { game.ui.tap("개조"); wait(.07f) }; shot(what, .1f) }
                 "lands" -> for (l in 0..5) { set(listOf(21f, 18f, 9f, 20f, 15f, 22f)[l]) { sample(5, 60, station = l * 2, at = it) }; shot("land$l", 3.2f) }
+                "salt" -> { set(21f) { sample(10, 100, line = 1, station = 8, at = it) }; shot(what, 2f) }
+                "cat" -> { set(20f) { sample(12, 100, station = 6, at = it) }; game.aim(9); shot(what, 3f) }
                 "cars" -> for (c in 0..11) { set(21f) { sample(12, 100, station = 2, at = it) }; game.aim(c); shot("car$c", 1.2f) }
                 "pages" -> for (o in Over.entries) { if (o == Over.NONE || o == Over.BACK || o == Over.BOXES) continue; set(20f) { sample(6, 60, station = if (o == Over.TERMINUS) 10 else 3, at = it, more = "greeted=${o != Over.GREET}") }; wait(.2f); game.show(o); shot(o.name.lowercase(), .6f) }
                 "boxes" -> { set(20f) { sample(6, 60, at = it, more = "express=SHIFT;back=5") }; game.show(Over.EXPRESS); shot("arrived", .5f); game.ui.tap("상자 열기"); shot(what, 4f) }

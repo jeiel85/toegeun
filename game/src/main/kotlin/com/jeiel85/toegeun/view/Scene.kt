@@ -239,10 +239,11 @@ class Scene(private val kit: Kit, private val feel: Feel) : Disposable {
         }
     }
     /** Those who live in the cats' carriage: one walks up and down, the others breathe. */
+    /** One by the stove, one on guard, one that walks, one asleep on the cushion, one in the hammock. */
     private fun cats(x: Float, floor: Float, tint: Color) {
         for (k in 0..4) {
-            val n = "cat$k"; if (!kit.ready(n)) return; val p = kit.picture(n); val high = floatArrayOf(.62f, .95f, .72f, .50f, .55f)[k]; val wide = high * p.regionWidth / p.regionHeight; val walk = k == 2; val t0 = t * .16f; val at = if (walk) sin(t0) * 2.1f else floatArrayOf(-2.2f, 1.55f, 0f, .35f, 2.35f)[k]; val left = !walk || MathUtils.cos(t0) < 0
-            kit.draw(kit.soft, x + at, floor + .10f, wide * 1.1f, .22f, 0f, Ink.DEEP, .5f); kit.batch.setColor(tint.r, tint.g, tint.b, 1f); kit.batch.draw(p, x + at - wide / 2, floor + .08f + if (walk) abs(sin(t * 5f)) * .03f else 0f, wide / 2, 0f, wide, high, if (left) 1f else -1f, 1 + .018f * sin(t * 1.5f + k * 2), if (walk) sin(t * 5f) * 1.2f else 0f)
+            val n = "cat$k"; if (!kit.ready(n)) return; val p = kit.picture(n); val high = floatArrayOf(.70f, 1.1f, .80f, .48f, .52f)[k]; val wide = high * p.regionWidth / p.regionHeight; val walk = k == 2; val t0 = t * .16f; val at = if (walk) .4f + sin(t0) * 1.35f else floatArrayOf(-2.15f, 2.55f, 0f, -.56f, 1.82f)[k]; val up = floatArrayOf(.08f, .08f, .08f, .78f, 1.55f)[k]; val left = !walk || MathUtils.cos(t0) < 0
+            if (up < 1f) kit.draw(kit.soft, x + at, floor + up + .02f, wide * 1.1f, .22f, 0f, Ink.DEEP, .5f); kit.batch.setColor(tint.r, tint.g, tint.b, 1f); kit.batch.draw(p, x + at - wide / 2, floor + up + if (walk) abs(sin(t * 5f)) * .03f else 0f, wide / 2, 0f, wide, high, if (left) 1f else -1f, 1 + .018f * sin(t * 1.5f + k * 2), if (walk) sin(t * 5f) * 1.2f else 0f)
         }
     }
     private fun person(f: Folk, x: Float, floor: Float, k: Int, tint: Color, size: Float = 1f) {
