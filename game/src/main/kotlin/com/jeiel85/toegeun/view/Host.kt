@@ -59,7 +59,7 @@ open class Bare(override val version: String = "", private val quiet: Boolean = 
         override val free = false
         override val ready = true
         override fun watch(then: (Boolean) -> Unit) = then(true)
-        override fun label(w: Ware) = when (w) { Ware.NO_ADS -> "₩5,900"; Ware.STARTER -> "₩3,900"; Ware.STARS_S -> "₩1,500"; Ware.STARS_M -> "₩6,500"; Ware.STARS_L -> "₩14,000" }
+        override fun label(w: Ware) = when (w) { Ware.NO_ADS -> "₩4,900"; Ware.STARTER -> "₩2,900"; Ware.STARS_S -> "₩1,500"; Ware.STARS_M -> "₩5,900"; Ware.STARS_L -> "₩14,000" }
         override fun open(w: Ware) = true
         override fun owns(w: Ware) = false
         override fun buy(w: Ware) {}
