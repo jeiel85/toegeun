@@ -10,8 +10,8 @@
 
 ## 올릴 파일
 
-- `build/play/app-release.aab` 0.1.0 (versionCode 1), 커밋 `40268f6`, 41,814,907바이트
-- SHA-256 `e90c755714db1642f4214c9544b12ef8a1faa7e17867d844cca25993a463e061`
+- `build/play/app-release.aab` 0.1.0 (versionCode 1), 커밋 `662165e`, 41,815,432바이트
+- SHA-256 `68d6857e28172b28df173e4470a95d6de7f9b9b9165c2bcdbb3f3ba6b2d9c0e5`
 - 이 파일이 없거나 값이 다르면 `bash tools/sign.sh`로 다시 만들고 여기 값을 고칩니다.
 
 ## 순서
