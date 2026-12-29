@@ -47,15 +47,17 @@ internal class Hud(private val g: Game) {
         kit.draw(kit.soft, at, ly + .14f, .9f, .9f, 0f, Ink.LAMP, .5f + .2f * sin(ui.t * 3)); kit.plate(at - .19f, ly + .04f, .38f, .22f, .08f, Ink.RED)
         ui.words(if (r.terminus) "${Words.name(r.land)} 종점" else "${Words.name(r.land)} · ${Words.stop(r.line, r.station)}까지 ${span(r.eta)}", from, ly - .30f, .34f, Ink.PAPER, Align.left, shade = shade, within = ui.w - from - .3f)
         // The goal in hand.
-        val gy = ly - 1.18f; val goal = r.goals.firstOrNull(r::reached) ?: r.goals.firstOrNull() ?: return; val have = min(goal.have(r), goal.need); val got = have >= goal.need; val s = Words.goal(goal); val gw = min(6.9f, kit.width(s, .36f, ui.px) + 2.3f)
+        val gy = ly - 1.18f; val goal = r.goals.firstOrNull(r::reached) ?: r.goals.firstOrNull() ?: return; val have = min(goal.have(r), goal.need); val got = have >= goal.need; val s = Words.goal(goal); val gw = min(if (ui.h < 20.5f) ui.w - 3.75f else 6.9f, kit.width(s, .36f, ui.px) + 2.3f)
         if (got) { kit.draw(kit.soft, .3f + gw / 2, gy, gw * 1.3f, 1.9f, 0f, Ink.LAMP, .55f + .25f * sin(ui.t * 4)); ui.spot("목표", .3f, gy - .42f, gw, .84f) { g.reward(goal) } }
         ui.paper(.3f, gy - .40f, gw, .80f, if (got) Ink.RED else Ink.PAPER, null, if (got) 1f else .90f); ui.words(s, .52f, gy, .36f, if (got) Ink.PAPER else Ink.NIGHT, Align.left, within = gw - 2f)
         if (got) ui.stars("${goal.stars}", .3f + gw - 1.15f, gy, .50f, Ink.PAPER) else ui.words("${whole(have.toLong())}/${whole(goal.need.toLong())}", .3f + gw - .22f, gy, .32f, Ink.TEAL, Align.right)
     }
 
     private fun side() {
-        val x = ui.w - .80f; val y = ui.high - 4.35f
-        ui.round("설정", "i_gear", x, y + .75f, .46f) { g.show(Over.SETTINGS) }; ui.round("업무 화면", "i_sheet", x, y - .40f, .46f) { g.go(Place.DESK) }; ui.round("풍경", "i_far", x, y - 1.55f, .46f) { g.scenic(true) }
+        // (On a short screen the three lie side by side, to keep the sky and the roofs free.)
+        val short = ui.h < 20.5f; val size = if (short) .43f else .46f
+        fun at(k: Int): Pair<Float, Float> { return if (short) Pair(ui.w - .70f - (2 - k) * 1.0f, ui.high - 3.62f) else Pair(ui.w - .80f, ui.high - 3.60f - k * 1.15f) }
+        at(0).let { (x, y) -> ui.round("설정", "i_gear", x, y, size) { g.show(Over.SETTINGS) } }; at(1).let { (x, y) -> ui.round("업무 화면", "i_sheet", x, y, size) { g.go(Place.DESK) } }; at(2).let { (x, y) -> ui.round("풍경", "i_far", x, y, size) { g.scenic(true) } }
         if (r.doors > 0) return
         // The whistle: a ring fills while it rests.
         val low = ui.low + NAV + CARD + 1.12f; val rest = r.hornRest / Rules.HORN_REST; val on = r.hornLeft > 0; val can = rest <= 0f; val hx = ui.w - 1.05f

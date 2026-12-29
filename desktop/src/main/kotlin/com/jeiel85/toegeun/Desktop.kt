@@ -48,6 +48,10 @@ fun main(args: Array<String>) {
             for (what in args[2].split(",")) when (what) {
                 "title" -> { game.load(sample(5, 60, at = host.now)); game.go(Place.TITLE); shot(what, 2f) }
                 "first" -> { set(20f) { com.jeiel85.toegeun.core.Railway(1).write() }; shot("first0", 1.5f); repeat(3) { game.scene.toScreen(game.scene.x(0), 3f).let { (x, y) -> val i = Gdx.input.inputProcessor; val px = (x / game.ui.w * Gdx.graphics.width).toInt(); val py = ((1 - y / game.ui.h) * Gdx.graphics.height).toInt(); i.touchDown(px, py, 0, 0); wait(.05f); i.touchUp(px, py, 0, 0) }; wait(.2f) }; shot("first1", .1f); wait(8f); game.ui.tap("개조"); shot("first2", .2f) }
+                "stand" -> { set(21.5f) { sample(7, 110, station = 1, at = it, more = "aboard=1,1,0,0,1,1,0,0,1,0,0,1,0,0,0,1") }; game.aim(1); shot(what, 4.2f) }
+                "snow" -> { set(20f) { sample(9, 110, station = 6, at = it, more = "aboard=0,1,1,1,0,0,1,0,0,1,1,0,1,0,1,0") }; game.aim(5); shot(what, 3.4f) }
+                "lost" -> { set(20f) { sample(7, 60, station = 4, at = it, more = "found=1,1,1,1,2,1,1,1,1,1,0,1,1,0,1,1,1,1,0,1,1,0,1,0") }; game.show(Over.LOST); shot(what, .8f) }
+                "wide" -> { set(21f) { sample(9, 110, station = 0, at = it, more = "aboard=1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0") }; wait(.2f); game.ui.tap("풍경"); shot(what, 7f) }
                 "night" -> { set(21f) { sample(6, 60, at = it) }; game.ui.tap("닫기"); shot(what, 1.5f) }
                 "day" -> { set(11f) { sample(6, 60, station = 3, at = it) }; shot(what, 1.5f) }
                 "dusk" -> { set(18.2f) { sample(8, 60, station = 2, at = it) }; repeat(2) { game.ui.tap("뒤로") }; shot(what, 1.5f) }
