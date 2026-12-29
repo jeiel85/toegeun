@@ -26,6 +26,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - run: ./gradlew :app:assembleDebug :app:assembleRelease
+      - run: mkdir -p out && cp app/build/outputs/apk/debug/app-debug.apk out/
+        if: matrix.part == 'game'
       # Only for this check: the release build signed with a throwaway key.
       - run: |
           B=$(ls -d $ANDROID_HOME/build-tools/36* | tail -1)

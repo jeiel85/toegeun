@@ -223,6 +223,7 @@ class Scene(private val kit: Kit, private val feel: Feel) : Disposable {
             val j = jolt[i + 1]; val y = FOOT + shake(i) + j * j * .10f; val lx = x - WIDE / 2 + WIDE * LEFT; val ow = WIDE * (RIGHT - LEFT); val ly = y + TALL * LOW; val oh = TALL * (HIGH - LOW)
             val name = INTERIORS[c.ordinal]; val lamp = .97f + .03f * sin(t * 7.3f + i * 2) * sin(t * 3.1f + i)
             if (kit.ready(name)) { b.setColor(inside.r * lamp, inside.g * lamp, inside.b * lamp, 1f); b.draw(kit.picture(name), lx - .06f, ly - .06f, ow + .12f, oh + .12f) } else kit.box(lx, ly, ow, oh, Ink.RUST)
+            if (c == Car.CATS) cats(x, ly, inside)
             for ((f, fx, k) in folk) if (abs(fx - x(i)) < STEP / 2) person(f, fx + (x - x(i)), ly + .05f, k, inside)
             if (c == Car.BATH || c == Car.SNACK) for (k in 0..3) { val q = (t * .22f + k * .25f) % 1f; kit.draw(kit.soft, x + (k - 1.5f) * 1.1f + sin(t + k) * .2f, ly + oh * (.35f + q * .55f), 1.5f + q, 1.3f + q, 0f, Ink.CREAM, .30f * sin(q * MathUtils.PI)) }
             add(); glow(x, ly + oh * .62f, 6.4f, Ink.LAMP, (.10f + .16f * lit.night) * lamp + j * .25f); over()
@@ -235,6 +236,13 @@ class Scene(private val kit: Kit, private val feel: Feel) : Disposable {
             val y = FOOT + shake(-1) + jolt[0] * jolt[0] * .1f; val n = "loco$suffix"
             if (kit.ready(n)) { val p = kit.picture(n); val eh = ENGINE * p.regionHeight / p.regionWidth; wheels(0f, ENGINE, floatArrayOf(-.21f, -.06f, .09f), true); wheels(0f, ENGINE, floatArrayOf(-.36f, .26f, .38f), false); kit.draw(p, 0f, y + .22f + eh / 2, ENGINE, eh, 0f, body)
                 add(); val hx = -ENGINE * .42f; val hy = y + .22f + eh * .63f; glow(hx, hy, 2.6f, Ink.LAMP, .35f + .5f * lit.night); quad(kit.streak, hx - 9f, hy - 1.6f, 9f, 3.2f, Color(1f, .82f, .5f, .34f * lit.night), Color(1f, .82f, .5f, .34f * lit.night)); over() }
+        }
+    }
+    /** Those who live in the cats' carriage: one walks up and down, the others breathe. */
+    private fun cats(x: Float, floor: Float, tint: Color) {
+        for (k in 0..4) {
+            val n = "cat$k"; if (!kit.ready(n)) return; val p = kit.picture(n); val high = floatArrayOf(.62f, .95f, .72f, .50f, .55f)[k]; val wide = high * p.regionWidth / p.regionHeight; val walk = k == 2; val t0 = t * .16f; val at = if (walk) sin(t0) * 2.1f else floatArrayOf(-2.2f, 1.55f, 0f, .35f, 2.35f)[k]; val left = !walk || MathUtils.cos(t0) < 0
+            kit.draw(kit.soft, x + at, floor + .10f, wide * 1.1f, .22f, 0f, Ink.DEEP, .5f); kit.batch.setColor(tint.r, tint.g, tint.b, 1f); kit.batch.draw(p, x + at - wide / 2, floor + .08f + if (walk) abs(sin(t * 5f)) * .03f else 0f, wide / 2, 0f, wide, high, if (left) 1f else -1f, 1 + .018f * sin(t * 1.5f + k * 2), if (walk) sin(t * 5f) * 1.2f else 0f)
         }
     }
     private fun person(f: Folk, x: Float, floor: Float, k: Int, tint: Color, size: Float = 1f) {

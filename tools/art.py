@@ -78,12 +78,12 @@ if have("key"):
     save(Image.fromarray(np.dstack([np.full(a.shape + (3,), 255), a * 255]).astype(np.uint8), "RGBA"), "clouds")
 if have("platform"):
     p = clear("platform"); x0, y0, x1, y1 = bounds(p[..., 3] > 128); save(small(Image.fromarray(p, "RGBA").crop((x0, y0, x1, y1)), 1500), "platform")
-if have("title_logo_back"):
-    p = clear("title_logo_back"); x0, y0, x1, y1 = bounds(p[..., 3] > 128); save(small(Image.fromarray(p, "RGBA").crop((x0, y0, x1, y1)), 1100), "card")
+if have("icon"): Image.open(ART / "icon.png").convert("RGB").resize((432, 432), Image.LANCZOS).save(ROOT / "app/src/main/res/drawable-nodpi/ic_art.webp", quality=92)
 for n in range(4): sheet(f"folk{n + 1}", 4, 1, [f"folk{n * 4 + k}" for k in range(4)], 460, same=True)
 for n in range(3): sheet(f"lost{n + 1}", 4, 2, [f"lost{n * 8 + k}" for k in range(8)], 260)
 sheet("parts", 3, 2, ["wheel0", "wheel1", "bellows", "lantern", "pipe", "clock"], 360)
 sheet("near_reeds", 3, 2, [f"reed{k}" for k in range(6)], 380)
+sheet("cats", 3, 2, [f"cat{k}" for k in range(6)], 260)
 sheet("icons1", 4, 2, ["i_train", "i_express", "i_craft", "i_lost", "i_shop", "star", "stamp", "whistle"], 220)
 sheet("icons2", 4, 2, ["i_gear", "i_sheet", "i_far", "i_lock", "i_ad", "i_bell", "i_ticket", "i_cash"], 220)
 print("\n".join(f"{n} {s} {k} KB" for n, s, k in made)); print(sum(k for _, _, k in made), "KB in all")

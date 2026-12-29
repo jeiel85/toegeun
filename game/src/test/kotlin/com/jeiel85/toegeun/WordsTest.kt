@@ -32,7 +32,7 @@ class WordsTest {
     /** Every letter that is written is in the fonts, every picture and sound that is asked for is there. */
     @Test fun `the files are there`() {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "assets/gfx").exists() }
-        val gfx = listOf("moon", "clouds", "bellows", "wheel0", "wheel1", "platform", "star", "stamp", "whistle", "i_train", "i_express", "i_craft", "i_lost", "i_shop", "i_gear", "i_sheet", "i_far", "i_ad", "i_bell", "i_ticket") + (0..15).map { "folk$it" } + (0..23).map { "lost$it" } + (0..5).map { "reed$it" } + listOf("", "1", "2", "3").flatMap { listOf("shell$it", "loco$it") } + com.jeiel85.toegeun.view.Scene.INTERIORS + com.jeiel85.toegeun.core.Land.entries.flatMap { l -> com.jeiel85.toegeun.view.Scene.strips(l).flatMap { listOf(it, it + "_l") } }
+        val gfx = listOf("moon", "clouds", "bellows", "wheel0", "wheel1", "platform", "star", "stamp", "whistle", "i_train", "i_express", "i_craft", "i_lost", "i_shop", "i_gear", "i_sheet", "i_far", "i_ad", "i_bell", "i_ticket") + (0..15).map { "folk$it" } + (0..23).map { "lost$it" } + (0..5).map { "reed$it" } + (0..4).map { "cat$it" } + listOf("", "1", "2", "3").flatMap { listOf("shell$it", "loco$it") } + com.jeiel85.toegeun.view.Scene.INTERIORS + com.jeiel85.toegeun.core.Land.entries.flatMap { l -> com.jeiel85.toegeun.view.Scene.strips(l).flatMap { listOf(it, it + "_l") } }
         val missing = gfx.filter { !File(root, "assets/gfx/$it.png").exists() } + (com.jeiel85.toegeun.view.SOUND_FILES).filter { !File(root, "assets/sound/$it.ogg").exists() }; assertEquals(emptyList<String>(), missing)
     }
 }
