@@ -110,10 +110,11 @@ def game():
     if (c := crashed()): fail(c[0])
     notices(); sh(f"am force-stop {PKG}")
 
-def alarm(): return f"{PKG}/{APP}.Reminder" in sh(f"dumpsys alarm | grep -A3 'type 0 .*{PKG}'", ok=False)
+def alarms(): return re.findall(r"window=(\S+)", "\n".join(b for b in sh(f"dumpsys alarm | grep -A3 'type 0 .*{PKG}'", ok=False).split("--") if f"{PKG}/{APP}.Reminder" in b))
+def alarm(): return bool(alarms())
 def notices():
     """The express gives notice only if the device lets it. Taken away behind the game's back, that is seen, and asked for again."""
-    assert kept("notice") == "on", kept("notice"); sh("input keyevent 3"); until("a notice to be planned", alarm, 10)
+    assert kept("notice") == "on", kept("notice"); sh("input keyevent 3"); until("a notice to be planned", alarm, 10); say(f"planned within {alarms()}"); assert len(alarms()) == 2 and "+10m0s0ms" in alarms(), alarms()
     sh(f"pm revoke {PKG} android.permission.POST_NOTIFICATIONS"); time.sleep(2); start(); screen("TITLE NONE", 60); sh("input keyevent 3"); time.sleep(3); assert not alarm(), "a notice is planned that the device would not show"
     start(); screen("TITLE NONE", 30); press("설정"); screen("TITLE SETTINGS"); press("알림"); time.sleep(2); shot("ask"); b = next((b for w, b in nodes() if w in ("Allow", "허용")), None); assert b, "nobody asked whether notices may come"
     middle(b); time.sleep(2); assert "granted=true" in sh(f"dumpsys package {PKG} | grep 'POST_NOTIFICATIONS: granted'"); assert kept("notice") == "on"; shot("allowed")
