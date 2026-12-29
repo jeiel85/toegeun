@@ -2,7 +2,7 @@
 
 일하는 동안에도 물 위를 달리는 밤 열차를 키우는 방치형 게임입니다. 하루에 몇 번, 30초씩 열어 칸을 고치고 이어 붙입니다.
 
-- 패키지: `com.jeiel85.toegeun` (디버그는 `.debug`). 이름과 패키지는 Play에 올리기 전에 확정합니다([docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)).
+- 패키지: `com.jeiel85.toegeun` (디버그는 `.debug`). 출시 준비 상태는 [docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)에 있습니다.
 - GitHub에는 소스만 있고 APK는 내지 않습니다. 코드와 그림의 권리는 모두 보유합니다([LICENSE](LICENSE)).
 
 ![화면](docs/shots/preview.jpg)
