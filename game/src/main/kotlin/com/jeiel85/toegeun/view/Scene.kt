@@ -72,7 +72,7 @@ class Scene(private val kit: Kit, private val feel: Feel) : Disposable {
         val INTERIORS = Car.entries.map { "car_${it.name.lowercase()}" }
         fun strips(l: Land) = listOf("far_${l.name.lowercase()}", "near_${l.name.lowercase()}")
     }
-    private class Fly(val s: String, var x: Float, var y: Float, val high: Float, val color: Color, val life: Float) { var age = 0f }
+    private class Fly(val s: String, var x: Float, var y: Float, val high: Float, val color: Color, val life: Float, val fare: Boolean = false) { var age = 0f }
     private class Bit(var x: Float, var y: Float, var vx: Float, var vy: Float, val size: Float, val life: Float, val color: Color, val glow: Boolean) { var age = 0f; var turn = 0f }
     private class Mote(var x: Float, var y: Float, val z: Float, var turn: Float)
 
@@ -122,7 +122,12 @@ class Scene(private val kit: Kit, private val feel: Feel) : Disposable {
     fun drop() { if (star < 0) { star = 0f; starY = (rng.nextFloat() - .5f) * 1.2f; feel.sound("wish", .5f) } }
 
     // ---- what has just happened
-    fun tapped(car: Int, much: Double, sx: Float, sy: Float) { jolt[car + 1] = 1f; flies += Fly("+${big(much)}", sx, sy + .5f, .42f, Ink.PAPER, .8f); burst(sx, sy, 5, 3f, Ink.LAMP) }
+    /** However fast somebody taps, each fare can be read: a new one pushes those before it up, and the fifth is gone. */
+    fun tapped(car: Int, much: Double, sx: Float, sy: Float) {
+        jolt[car + 1] = 1f; var top = sy + .5f; var n = 0
+        for (k in flies.indices.reversed()) { val f = flies[k]; if (!f.fare || abs(f.x - sx) > 1.8f) continue; if (++n > 4) { flies.removeAt(k); continue }; f.y = f.y.coerceAtLeast(top + .5f); top = f.y }
+        flies += Fly("+${big(much)}", sx, sy + .5f, .42f, Ink.PAPER, .8f, true); burst(sx, sy, 5, 3f, Ink.LAMP)
+    }
     fun burst(x: Float, y: Float, n: Int, force: Float, color: Color, glow: Boolean = true) = repeat(n) { val a = rng.nextFloat() * 360; val v = force * (.3f + rng.nextFloat()); if (bits.size < 260) bits += Bit(x, y, MathUtils.cosDeg(a) * v, MathUtils.sinDeg(a) * v + force * .4f, .10f + rng.nextFloat() * .16f, .5f + rng.nextFloat() * .6f, color, glow) }
     fun built(car: Int, doubled: Boolean) { jolt[car + 1] = 1f; val (sx, sy) = toScreen(if (car < 0) 0f else x(car), TALL * .55f); if (doubled) { swell = 1f; repeat(5) { burst(sx + (it - 2) * near * 1.3f, sy + near * 1.6f, 9, 5f, if (it % 2 == 0) Ink.LAMP else Ink.CREAM) }; flies += Fly("두 배!", sx, sy + near * 3.4f, .9f, Ink.LAMP, 1.5f) } else burst(sx, sy - near * 2f, 7, 3f, Ink.LAMP) }
     /** Another railway: nothing of the one before is left standing about. */

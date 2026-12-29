@@ -42,7 +42,13 @@ class MainActivity : AndroidApplication(), Host {
         super.onCreate(savedInstanceState)
         val tell: ((String) -> Unit)? = if (talks) ::tell else null
         shop = PlayShop(this, getSharedPreferences("play", Context.MODE_PRIVATE), tell); trade = Counter(this, shop, PlayAds(this, { shop.free }, tell))
-        initialize(Game(this), AndroidApplicationConfiguration().apply { useImmersiveMode = true; renderUnderCutout = true; useAccelerometer = false; useCompass = false; numSamples = 0; maxSimultaneousSounds = 20 })
+        calm(); initialize(Game(this), AndroidApplicationConfiguration().apply { useImmersiveMode = true; renderUnderCutout = true; useAccelerometer = false; useCompass = false; numSamples = 0; maxSimultaneousSounds = 20 })
+    }
+    /** Sixty pictures a second are plenty for a train that is left running, and 120 or 144 would only warm the device. */
+    private fun calm() {
+        @Suppress("DEPRECATION") val d = windowManager.defaultDisplay; val m = d.mode
+        val to = d.supportedModes.filter { it.physicalWidth == m.physicalWidth && it.physicalHeight == m.physicalHeight && it.refreshRate in 50f..61f }.maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = to.modeId }
     }
     // (Coming back, Play is asked again what is owned: a purchase may have been made, or given back, meanwhile. And whoever is here needs no notice.)
     override fun onResume() { super.onResume(); getSystemService(NotificationManager::class.java).cancelAll(); Reminder.set(this, 0, ""); if (asked) shop.ask(); asked = true }

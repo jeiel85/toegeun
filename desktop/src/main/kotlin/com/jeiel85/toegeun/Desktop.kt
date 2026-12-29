@@ -63,6 +63,7 @@ fun main(args: Array<String>) {
                 "desk" -> { set(11f) { sample(7, 60, at = it) }; game.go(Place.DESK); shot(what) }
                 "star" -> { set(21f) { sample(6, 110, at = it) }; wait(.5f); game.scene.drop(); shot(what, 1.4f) }
                 "tap" -> { set(21f) { sample(6, 110, at = it) }; wait(1f); repeat(3) { game.ui.tap("개조"); wait(.07f) }; shot(what, .1f) }
+                "taps" -> { set(14.5f) { sample(3, 20, at = it) }; wait(.5f); repeat(9) { game.scene.tapped(0, if (it % 3 == 0) 1.0 else 12345.0, 4.5f + it % 2 * .2f, 9f); wait(.09f) }; shot(what, .02f) }
                 "lands" -> for (l in 0..5) { set(listOf(21f, 18f, 9f, 20f, 15f, 22f)[l]) { sample(5, 60, station = l * 2, at = it) }; shot("land$l", 3.2f) }
                 "salt" -> { set(21f) { sample(10, 100, line = 1, station = 8, at = it) }; shot(what, 2f) }
                 "cat" -> { set(20f) { sample(12, 100, station = 6, at = it) }; game.aim(9); shot(what, 3f) }
