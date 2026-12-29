@@ -18,6 +18,8 @@ interface Host {
     fun knock(ms: Int, strength: Float)
     /** Sends a notice at a moment (0: none), instead of the one that was asked for before. */
     fun remind(at: Long, words: String)
+    /** Whether the device lets notices through at this moment. It can change while the game is away, and what the game has written down may come from another device. */
+    val lets: Boolean get() = true
     /** Whether notices may be sent; asks the player if need be, and tells the answer. */
     fun askNotices(then: (Boolean) -> Unit)
     /** Leaves the game (the back key on the title). */

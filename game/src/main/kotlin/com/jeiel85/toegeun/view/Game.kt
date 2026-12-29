@@ -63,7 +63,7 @@ class Game(internal val host: Host) : ApplicationAdapter() {
 
     override fun create() {
         kit = Kit(); ears = Ears(host); ui = Ui(kit, ears); scene = Scene(kit, ears); hud = Hud(this); pages = Pages(this); desk = Desk(this)
-        ears.sounds = host.read("sound") != "off"; ears.music = host.read("music") != "off"; ears.shakes = host.read("feel") != "off"; notices = host.read("notice") == "on"; thrifty = host.read("thrift") == "on"
+        ears.sounds = host.read("sound") != "off"; ears.music = host.read("music") != "off"; ears.shakes = host.read("feel") != "off"; notices = wished && host.lets; thrifty = host.read("thrift") == "on"
         host.read("save").takeIf { it.isNotEmpty() }?.let { s -> val old = Railway.read(s); if (old != null) r = old else { host.write("broken", s); host.tell("the save could not be read") } }
         started = true; wake(); scene.goal = spotOf(0); scene.eye = scene.goal; fit(); Gdx.input.setCatchKey(Input.Keys.BACK, true)
         Gdx.input.inputProcessor = object : InputAdapter() {
@@ -93,7 +93,9 @@ class Game(internal val host: Host) : ApplicationAdapter() {
     // ---- coming and going
     /** What came in while nobody looked. */
     private fun wake() { r.dawn((now + host.ahead) / 86_400); val b = r.back(now) { hourAt(it).toInt() }; if (b != null && b.seconds >= 60 && b.money > 0) { came = b; if (place == Place.PLAY && over == Over.NONE) show(Over.BACK) }; keep() }
-    override fun resume() { if (started) wake() }
+    /** The player wants notices. Whether they come is up to the device too: `notices`. */
+    private val wished get() = host.read("notice") == "on"
+    override fun resume() { if (started) { notices = wished && host.lets; wake() } }
     override fun pause() { if (!started) return; keep(); if (notices) { val e = if (r.express != null && !r.arrived(now)) r.expressBack else 0L; val full = now + r.patience; if (e in (now + 1) until full) host.remind(e, "${Words.name(r.express!!)}이 돌아왔습니다. 유실물 상자를 열어 보세요.") else host.remind(full, "운임이 가득 쌓였습니다. 열차가 기다리고 있습니다.") } }
     internal fun keep() { host.write("save", r.write()) }
     fun go(to: Place) { place = to; since = 0f; view = false; show(if (to == Place.PLAY && came != null) Over.BACK else Over.NONE) }
@@ -131,7 +133,7 @@ class Game(internal val host: Host) : ApplicationAdapter() {
     internal fun others() { if (r.stars < Rules.AGAIN_STARS) { say("별이 모자랍니다"); ears.sound("no") } else { r.spend(Rules.AGAIN_STARS); r.other(); ears.sound("paper") } }
     internal fun leaveTown() { val n = r.depart(); if (n > 0) { ears.sound("depart"); ears.knock(200, .6f); look(0); scene.eye = -9f; show(Over.NONE); say("도장 ${n}개를 받았습니다. 공방에서 쓸 수 있습니다"); keep() } }
     internal fun make(c: Craft) { if (r.buy(c)) { ears.sound("stamp"); ears.knock(30, .6f); keep() } else ears.sound("no", .5f) }
-    internal fun send(e: Express) { if (r.send(e, now)) { ears.sound("horn", .5f, 1.3f); keep(); if (!notices && host.read("asked").isEmpty()) { host.write("asked", "1"); host.askNotices { notices = it; host.write("notice", if (it) "on" else "off") } } } }
+    internal fun send(e: Express) { if (r.send(e, now)) { ears.sound("horn", .5f, 1.3f); keep(); if (!notices && (wished || host.read("asked").isEmpty())) { host.write("asked", "1"); host.askNotices { notices = it; host.write("notice", if (it) "on" else "off") } } } }
     internal fun open() { val had = r.found.indices.filter { r.found[it] > 0 }.toSet(); boxes = r.unpack(now); if (boxes.isEmpty()) return; fresh = boxes.filter { it !in had }.toSet(); ears.sound("unpack"); show(Over.BOXES); keep() }
     internal fun reward(g: Goal) { if (r.reward(g)) { ears.sound("ticket"); ears.knock(20, .5f); say("별 ${g.stars}개를 받았습니다"); keep() } }
     internal fun greet() { val g = r.greet(); if (g > 0) { ears.sound("star"); say("별 ${g}개를 받았습니다"); keep() }; show(Over.NONE) }

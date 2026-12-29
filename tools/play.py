@@ -108,7 +108,16 @@ def game():
     for k in ("level", "train", "aboard", "tally", "express"): assert was[k] == now[k], (k, was[k], now[k])
     say("everything is there after a restart"); shot("again")
     if (c := crashed()): fail(c[0])
-    sh(f"am force-stop {PKG}")
+    notices(); sh(f"am force-stop {PKG}")
+
+def alarm(): return f"{PKG}/{APP}.Reminder" in sh(f"dumpsys alarm | grep -A3 'type 0 .*{PKG}'", ok=False)
+def notices():
+    """The express gives notice only if the device lets it. Taken away behind the game's back, that is seen, and asked for again."""
+    assert kept("notice") == "on", kept("notice"); sh("input keyevent 3"); until("a notice to be planned", alarm, 10)
+    sh(f"pm revoke {PKG} android.permission.POST_NOTIFICATIONS"); time.sleep(2); start(); screen("TITLE NONE", 60); sh("input keyevent 3"); time.sleep(3); assert not alarm(), "a notice is planned that the device would not show"
+    start(); screen("TITLE NONE", 30); press("설정"); screen("TITLE SETTINGS"); press("알림"); time.sleep(2); shot("ask"); b = next((b for w, b in nodes() if w in ("Allow", "허용")), None); assert b, "nobody asked whether notices may come"
+    middle(b); time.sleep(2); assert "granted=true" in sh(f"dumpsys package {PKG} | grep 'POST_NOTIFICATIONS: granted'"); assert kept("notice") == "on"; shot("allowed")
+    sh("input keyevent 3"); until("a notice to be planned again", alarm, 10); say("notices follow what the device lets through")
 
 def release():
     spot = places()["타기"][1]; sh(f"am force-stop {PKG}"); adb("uninstall", APP, ok=False); adb("install", "-r", RELEASE, wait=240); sh(f"am start -W -n {APP}/.MainActivity"); time.sleep(12); clear(); shot("release-title")

@@ -61,6 +61,7 @@ class MainActivity : AndroidApplication(), Host {
     override fun open(url: String) { runOnUiThread { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: ActivityNotFoundException) { Log.w("toegeun", "nothing here opens $url", e) } } }
     override fun knock(ms: Int, strength: Float) { if (vibrator.hasVibrator()) vibrator.vibrate(VibrationEffect.createOneShot(ms.toLong(), (strength * 255).toInt().coerceIn(1, 255))) }
     override fun remind(at: Long, words: String) = Reminder.set(this, at, words)
+    override val lets get() = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
     override fun askNotices(then: (Boolean) -> Unit) {
         runOnUiThread {
             val back = { yes: Boolean -> Gdx.app.postRunnable { then(yes) } }; val open = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
