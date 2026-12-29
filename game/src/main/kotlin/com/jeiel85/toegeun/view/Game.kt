@@ -130,7 +130,7 @@ class Game(internal val host: Host) : ApplicationAdapter() {
     internal fun shift(way: Int) { val i = pick; val to = i + way; if (i < 0 || !r.move(i, to)) return; ears.sound("couple", .55f, 1.2f); ears.knock(25, .5f); look(to); scene.eye = scene.goal; scene.swapped(i, to) }
     internal fun arrange() { if (r.arrange(hour)) { ears.sound("couple"); ears.knock(50, .7f); say("가장 잘 버는 순서로 정렬했습니다") } else say("이미 가장 좋은 순서입니다") }
     internal fun take(f: Folk) { if (r.board(f)) { ears.sound("board"); ears.knock(20, .4f); say("${Words.name(f)} 탑승 · ${Words.effect(f)}"); if (r.doors == 0) ears.sound("door", .7f); keep() } }
-    internal fun others() { if (r.stars < Rules.AGAIN_STARS) { say("별이 모자랍니다"); ears.sound("no") } else { r.spend(Rules.AGAIN_STARS); r.other(); ears.sound("paper") } }
+    internal fun others() { if (r.other()) { ears.sound("paper"); keep() } else ears.sound("no", .5f) }
     internal fun leaveTown() { val n = r.depart(); if (n > 0) { ears.sound("depart"); ears.knock(200, .6f); look(0); scene.eye = -9f; show(Over.NONE); say("도장 ${n}개를 받았습니다. 공방에서 쓸 수 있습니다"); keep() } }
     internal fun make(c: Craft) { if (r.buy(c)) { ears.sound("stamp"); ears.knock(30, .6f); keep() } else ears.sound("no", .5f) }
     internal fun send(e: Express) { if (r.send(e, now)) { ears.sound("horn", .5f, 1.3f); keep(); if (!notices && (wished || host.read("asked").isEmpty())) { host.write("asked", "1"); host.askNotices { notices = it; host.write("notice", if (it) "on" else "off") } } } }

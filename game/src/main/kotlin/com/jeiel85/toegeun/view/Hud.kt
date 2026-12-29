@@ -99,7 +99,7 @@ internal class Hud(private val g: Game) {
     private fun choice(x: Float, y: Float) {
         val wide = min(ui.w - .4f, 11f); val left = x - wide / 2; val n = r.choice.size; val gap = .16f; val w = (wide - gap * (n - 1)) / n; val tall = 4.15f; val lift = (1 - min(1f, g.scene.stood * 1.2f)) * 6f
         val name = Words.stop(r.line, (r.station - r.doors).coerceAtLeast(0)); ui.title(name, left + .15f, y + tall + .50f - lift, .56f, Ink.PAPER, Align.left, shade = shade); ui.words("태울 승객을 고르세요", left + .25f + kit.width(name, .56f, ui.px, true), y + tall + .46f - lift, .36f, Ink.PAPER, Align.left, shade = shade)
-        val ow = 1.75f; ui.button("다른 승객", "다시", x + wide / 2 - ow / 2, y + tall + .50f - lift, ow, .66f, Ink.NIGHT) { g.others() }; ui.stars("${Rules.AGAIN_STARS}", x + wide / 2 - 2.75f, y + tall + .50f - lift, .46f, Ink.PAPER, shade)
+        val ow = 2.6f; if (!r.asked) ui.button("다른 승객", "다른 승객", x + wide / 2 - ow / 2, y + tall + .50f - lift, ow, .66f, Ink.NIGHT) { g.others() }
         for ((k, f) in r.choice.withIndex()) {
             val cx = left + k * (w + gap); val p = ui.spot("승객$k", cx, y - lift, w, tall) { if (g.scene.stood > .5f) g.take(f) }; val dy = -p * .08f - lift
             ui.paper(cx, y + dy, w, tall, Color(Ink.PAPER).lerp(Ink.LAMP, p * .5f)); val pic = "folk${f.ordinal}"

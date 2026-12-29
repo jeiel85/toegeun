@@ -55,6 +55,12 @@ class RailwayTest {
     @Test fun `days are counted and greeted`() { val r = Railway(1); r.dawn(100); assertEquals(1, r.visit); assertEquals(5, r.greet()); assertEquals(0, r.greet()); r.dawn(101); assertEquals(2, r.visit); assertEquals(10, r.greet()); r.dawn(99); assertEquals(2, r.visit); r.dawn(105); assertEquals(3, r.visit) }
     @Test fun `the whistle has to rest`() { val r = Railway(1); assertTrue(r.horn()); assertFalse(r.horn()); r.step(Rules.HORN_REST + 1, 12, NOW); assertTrue(r.horn()) }
     @Test fun `a railway is read as it was written`() { val r = rich(1e12) { it["last"] = "$NOW" }; r.buy(Car.COMMUTE, 30); r.buy(Car.SNACK); r.buy(Car.LIBRARY); r.move(0, 2); repeat(30) { r.tune() }; r.back(NOW + 4000, NOON); r.send(Express.SHIFT, NOW); r.hand("m", 100); r.buy(Craft.ENGINE); val s = r.write(); assertEquals(s, Railway.read(s)!!.write()) }
+    @Test fun `other passengers can be asked for once at a station, and it costs nothing`() {
+        val r = rich(1e30) { it["last"] = "$NOW" }; assertFalse(r.other()); repeat(40) { r.tune() }; r.back(NOW + 3600, NOON); assertTrue(r.doors > 1); r.give(500); val had = r.stars
+        val was = r.choice; assertTrue(r.other()); assertTrue(r.choice.none { it in was }); val now = r.choice; assertFalse(r.other()); assertEquals(now, r.choice); assertEquals(had, r.stars)
+        val again = Railway.read(r.write())!!; assertFalse(again.other()); assertEquals(now, again.choice)
+        r.board(r.choice.first()); assertTrue(r.other()); assertEquals(had, r.stars)
+    }
     @Test fun `nonsense is not a railway`() { val s = Railway(1).write(); for (bad in listOf("", "v=1", s.replace("money=0.0", "money=NaN"), s.replace("money=0.0", "money=-5"), s.replace("train=COMMUTE", "train=SNACK"), s.replace("train=COMMUTE", "train=COMMUTE,COMMUTE"), s.replace("v=1", "v=9"), s.replace("station=0", "station=99"))) assertNull(bad.take(40), Railway.read(bad)); assertNotNull(Railway.read(s)) }
     @Test fun `the planner's order pays best also with bear and hippo aboard`() { val r = rich(1e40) { it["craft"] = "0,0,0,1,0,0,0,0"; it["aboard"] = "2,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0" }; for (c in Car.entries) { r.buy(c); r.buy(c, 20) }; val was = r.rate(12); r.arrange(12); assertTrue(r.rate(12) >= was); assertFalse(r.arrange(12)); assertArrayEquals(r.train.sorted().toTypedArray(), Car.entries.toTypedArray()) }
 }

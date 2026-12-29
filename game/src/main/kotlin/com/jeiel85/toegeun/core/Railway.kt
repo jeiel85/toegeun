@@ -21,7 +21,6 @@ object Rules {
     const val ADS_A_DAY = 10
     const val JUMP = 4 * 3_600L         // seconds that a jump in time covers
     const val JUMP_STARS = 40
-    const val AGAIN_STARS = 10          // other passengers to choose from
     const val TWICE_STARS = 3           // for a thing that was found before
     val MARKS = intArrayOf(10, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000)
     /** How often a carriage of this level has doubled. */
@@ -185,8 +184,10 @@ class Railway(seed: Int = Random.nextInt()) {
     // ---- stations
     private fun offer() { if (doors > 0 && choice.isEmpty()) deal() }
     private fun deal() { val n = 3 + has(Craft.CLERK); val b = choice; choice = Folk.entries.filter { it !in b }.shuffled(dice).take(n) }
-    fun other() { if (doors > 0) deal() }
-    fun board(f: Folk): Boolean { if (doors == 0 || f !in choice) return false; aboard[f.ordinal]++; doors--; choice = emptyList(); offer(); return true }
+    /** Whether other passengers were asked for at this station already. It is free and works once: chance is never for sale, not even for stars, as those can be bought. */
+    var asked = false; private set
+    fun other(): Boolean { if (doors == 0 || asked) return false; asked = true; deal(); return true }
+    fun board(f: Folk): Boolean { if (doors == 0 || f !in choice) return false; aboard[f.ordinal]++; doors--; asked = false; choice = emptyList(); offer(); return true }
     /** From the end of a line the train sets out on the next one: money, carriages and passengers stay behind, stamps are given for it. */
     fun depart(): Int {
         if (!terminus || doors > 0) return 0
@@ -229,7 +230,7 @@ class Railway(seed: Int = Random.nextInt()) {
     fun write(): String = buildString {
         fun put(k: String, v: Any) { append(k).append('=').append(v).append('\n') }
         put("v", 1); put("money", money); put("stars", stars); put("stamps", stamps); put("level", level.joinToString(",")); put("train", train.joinToString(",") { it.name }); put("engine", engine); put("line", line); put("station", station); put("way", way)
-        put("aboard", aboard.joinToString(",")); put("doors", doors); put("choice", choice.joinToString(",") { it.name }); put("craft", craft.joinToString(",")); put("found", found.joinToString(",")); put("tally", tallies.joinToString(",")); put("done", done.joinToString(",") { if (it) "1" else "0" })
+        put("aboard", aboard.joinToString(",")); put("doors", doors); put("asked", asked); put("choice", choice.joinToString(",") { it.name }); put("craft", craft.joinToString(",")); put("found", found.joinToString(",")); put("tally", tallies.joinToString(",")); put("done", done.joinToString(",") { if (it) "1" else "0" })
         put("most", most); put("top", top); put("rest", hornRest); put("boost", boost); put("express", express?.name.orEmpty()); put("back", expressBack); put("went", expressWent); put("day", day); put("ads", ads); put("visit", visit); put("greeted", greeted); put("last", last); put("earned", earned); put("pilots", pilots); put("coat", coat); put("coats", coats.joinToString(",") { if (it) "1" else "0" }); put("given", given.joinToString(","))
     }
 
@@ -244,7 +245,7 @@ class Railway(seed: Int = Random.nextInt()) {
             Railway().apply {
                 money = num("money"); stars = int("stars"); stamps = int("stamps"); ints("level", level); train = m.getValue("train").split(",").map { Car.valueOf(it) }
                 require(train.isNotEmpty() && train.toSet().size == train.size && Car.entries.all { (it in train) == (level[it.ordinal] > 0) })
-                engine = int("engine"); line = int("line"); station = int("station"); require(station <= Rules.STATIONS); way = num("way"); ints("aboard", aboard); doors = int("doors"); choice = m.getValue("choice").split(",").filter { it.isNotEmpty() }.map { Folk.valueOf(it) }
+                engine = int("engine"); line = int("line"); station = int("station"); require(station <= Rules.STATIONS); way = num("way"); ints("aboard", aboard); doors = int("doors"); asked = m["asked"] == "true"; choice = m.getValue("choice").split(",").filter { it.isNotEmpty() }.map { Folk.valueOf(it) }
                 ints("craft", craft); ints("found", found); ints("tally", tallies); m.getValue("done").split(",").take(done.size).forEachIndexed { i, v -> done[i] = v == "1" }
                 most = int("most"); top = int("top"); hornRest = num("rest").toFloat(); boost = num("boost").toLong(); express = m.getValue("express").takeIf { it.isNotEmpty() }?.let { Express.valueOf(it) }; expressBack = num("back").toLong(); expressWent = m["went"]?.toLongOrNull() ?: (expressBack - (express?.seconds ?: 0))
                 day = num("day").toLong(); ads = int("ads"); visit = int("visit"); greeted = m["greeted"] == "true"; last = num("last").toLong(); earned = num("earned"); pilots = m["pilots"] != "false"; m["coats"]?.split(",")?.take(4)?.forEachIndexed { i, v -> coats[i] = i == 0 || v == "1" }; coat = m["coat"]?.toIntOrNull()?.takeIf { it in 0..3 && coats[it] } ?: 0; m["given"]?.split(",")?.filterTo(given) { it.isNotEmpty() }
