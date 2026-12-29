@@ -43,6 +43,13 @@ class RailwayTest {
     }
     @Test fun `every station lets somebody on`() { val r = rich(1e30) { it["last"] = "$NOW" }; repeat(40) { r.tune() }; r.back(NOW + 3600, NOON); assertTrue(r.doors > 1); val n = r.doors; repeat(n) { assertEquals(3, r.choice.size); assertFalse(r.board(Folk.entries.first { it !in r.choice })); r.board(r.choice[1]) }; assertEquals(n, r.aboard.sum()); assertEquals(0, r.doors); assertTrue(r.choice.isEmpty()) }
     @Test fun `an express is opened only when it is back`() { val r = Railway(3); assertTrue(r.send(Express.HALF, NOW)); assertFalse(r.send(Express.LUNCH, NOW)); assertTrue(r.unpack(NOW + 100).isEmpty()); assertEquals(3, r.unpack(NOW + 4 * 3600).size); assertNull(r.express); assertEquals(3, r.found.sum()) }
+    @Test fun `the express begins its way at nothing, also when it is quicker`() {
+        for (quick in listOf(false, true)) {
+            val r = rich(0.0) { m -> if (quick) m["aboard"] = Folk.entries.joinToString(",") { if (it == Folk.RACCOON) "1" else "0" } }; r.send(Express.LUNCH, NOW); val long = if (quick) 1440L else 1800L
+            assertEquals(NOW + long, r.expressBack); assertEquals(0f, r.expressPart(NOW), 1e-6f); assertEquals(.5f, Railway.read(r.write())!!.expressPart(NOW + long / 2), 1e-4f); assertEquals(1f, r.expressPart(NOW + long + 60), 0f)
+        }
+        val old = Railway(1).also { it.send(Express.LUNCH, NOW) }.write().lines().filter { !it.startsWith("went=") }.joinToString("\n"); assertEquals(.5f, Railway.read(old)!!.expressPart(NOW + 900), 1e-4f)
+    }
     @Test fun `the last things are found before long`() { val r = Railway(5); var n = 0; while (r.items < Lost.ALL && n < 1000) { r.send(Express.SHIFT, NOW); r.unpack(NOW + 9 * 3600); n++ }; assertTrue("$n", n < 40) }
     @Test fun `goals pay once`() { val r = Railway(1); repeat(20) { r.tap(0, 12) }; assertTrue(r.reward(Goal.TAP_20)); assertEquals(5, r.stars); assertFalse(r.reward(Goal.TAP_20)); assertEquals(3, r.goals.size) }
     @Test fun `days are counted and greeted`() { val r = Railway(1); r.dawn(100); assertEquals(1, r.visit); assertEquals(5, r.greet()); assertEquals(0, r.greet()); r.dawn(101); assertEquals(2, r.visit); assertEquals(10, r.greet()); r.dawn(99); assertEquals(2, r.visit); r.dawn(105); assertEquals(3, r.visit) }

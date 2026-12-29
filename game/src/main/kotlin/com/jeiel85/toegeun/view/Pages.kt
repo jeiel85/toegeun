@@ -52,10 +52,10 @@ internal class Pages(private val g: Game) {
         val p = page("급행", 6.6f); ui.text("일하러 가기 전에 급행을 보내 두면 유실물 상자를 싣고 돌아옵니다.", p.x, p.y - .15f, .36f, p.w, Ink.TEAL, Align.left); val e = r.express; var y = p.y - 1.7f
         if (e != null) {
             val left = (r.expressBack - g.now).coerceAtLeast(0); val got = left == 0L; ui.fit("i_express", p.mid, y - 1.0f, 2.3f, 2.0f, turn = if (got) 0f else 3f * sin(ui.t * 2)); ui.title(if (got) "${Words.name(e)} 도착" else "${Words.name(e)} 운행 중", p.mid, y - 2.6f, .62f)
-            if (got) ui.button("상자 열기", "상자 ${e.boxes}개 열기", p.mid, y - 4.1f, 5f, 1.25f, glow = true) { g.open() } else { ui.words("${span(left.toDouble())} 뒤 도착", p.mid, y - 3.45f, .44f, Ink.TEAL); ui.bar(p.x + .5f, y - 4.3f, p.w - 1f, .24f, 1 - left / e.seconds.toFloat()) }
+            if (got) ui.button("상자 열기", "상자 ${e.boxes}개 열기", p.mid, y - 4.1f, 5f, 1.25f, glow = true) { g.open() } else { ui.words("${span(left.toDouble())} 뒤 도착", p.mid, y - 3.45f, .44f, Ink.TEAL); ui.bar(p.x + .5f, y - 4.3f, p.w - 1f, .24f, r.expressPart(g.now)) }
             return
         }
-        for (x in Express.entries) { rule(p, y + .75f); ui.fit("i_lost", p.x + .6f, y, 1.0f, 1.1f); ui.title(Words.name(x), p.x + 1.45f, y + .24f, .52f, align = Align.left); ui.words("${span(x.seconds * (if (r.of(Folk.RACCOON) > 0) .8 else 1.0))} · 상자 ${x.boxes}개", p.x + 1.45f, y - .33f, .36f, Ink.TEAL, Align.left); ui.button(Words.name(x), "보내기", p.right - 1.2f, y, 2.4f, .95f, Ink.TEAL) { g.send(x) }; y -= 1.75f }
+        for (x in Express.entries) { rule(p, y + .75f); ui.fit("i_lost", p.x + .6f, y, 1.0f, 1.1f); ui.title(Words.name(x), p.x + 1.45f, y + .24f, .52f, align = Align.left); ui.words("${span(r.lasts(x).toDouble())} · 상자 ${x.boxes}개", p.x + 1.45f, y - .33f, .36f, Ink.TEAL, Align.left); ui.button(Words.name(x), "보내기", p.right - 1.2f, y, 2.4f, .95f, Ink.TEAL) { g.send(x) }; y -= 1.75f }
     }
     private fun craft() {
         val p = page("공방", 12.2f, "도장 ${whole(r.stamps.toLong())}개"); val step = min(1.42f, (p.y - p.low - 1.1f) / Craft.entries.size); var y = p.y - step / 2 + .15f

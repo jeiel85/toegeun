@@ -63,6 +63,7 @@ class Railway(seed: Int = Random.nextInt()) {
     var boost = 0L; private set        // the moment double fares end
     var express: Express? = null; private set
     var expressBack = 0L; private set
+    var expressWent = 0L; private set
     var day = 0L; private set; var ads = 0; private set; var visit = 0; private set; var greeted = false; private set
     var last = 0L; private set
     var earned = 0.0; private set      // on this line
@@ -195,7 +196,11 @@ class Railway(seed: Int = Random.nextInt()) {
     }
 
     // ---- the express
-    fun send(e: Express, now: Long): Boolean { if (express != null) return false; express = e; expressBack = now + (e.seconds * if (of(Folk.RACCOON) > 0) .8 else 1.0).toLong(); return true }
+    fun send(e: Express, now: Long): Boolean { if (express != null) return false; express = e; expressWent = now; expressBack = now + lasts(e); return true }
+    /** For how many seconds an express that is sent now stays away. */
+    fun lasts(e: Express) = (e.seconds * if (of(Folk.RACCOON) > 0) .8 else 1.0).toLong()
+    /** How much of its way the express has behind it, 0 to 1. */
+    fun expressPart(now: Long) = ((now - expressWent).toFloat() / (expressBack - expressWent).coerceAtLeast(1)).coerceIn(0f, 1f)
     fun arrived(now: Long) = express != null && now >= expressBack
     /** Opens its boxes: what was in each. Things that were found before are changed for stars. */
     fun unpack(now: Long): List<Int> {
@@ -225,7 +230,7 @@ class Railway(seed: Int = Random.nextInt()) {
         fun put(k: String, v: Any) { append(k).append('=').append(v).append('\n') }
         put("v", 1); put("money", money); put("stars", stars); put("stamps", stamps); put("level", level.joinToString(",")); put("train", train.joinToString(",") { it.name }); put("engine", engine); put("line", line); put("station", station); put("way", way)
         put("aboard", aboard.joinToString(",")); put("doors", doors); put("choice", choice.joinToString(",") { it.name }); put("craft", craft.joinToString(",")); put("found", found.joinToString(",")); put("tally", tallies.joinToString(",")); put("done", done.joinToString(",") { if (it) "1" else "0" })
-        put("most", most); put("top", top); put("rest", hornRest); put("boost", boost); put("express", express?.name.orEmpty()); put("back", expressBack); put("day", day); put("ads", ads); put("visit", visit); put("greeted", greeted); put("last", last); put("earned", earned); put("pilots", pilots); put("coat", coat); put("coats", coats.joinToString(",") { if (it) "1" else "0" }); put("given", given.joinToString(","))
+        put("most", most); put("top", top); put("rest", hornRest); put("boost", boost); put("express", express?.name.orEmpty()); put("back", expressBack); put("went", expressWent); put("day", day); put("ads", ads); put("visit", visit); put("greeted", greeted); put("last", last); put("earned", earned); put("pilots", pilots); put("coat", coat); put("coats", coats.joinToString(",") { if (it) "1" else "0" }); put("given", given.joinToString(","))
     }
 
     companion object {
@@ -241,7 +246,7 @@ class Railway(seed: Int = Random.nextInt()) {
                 require(train.isNotEmpty() && train.toSet().size == train.size && Car.entries.all { (it in train) == (level[it.ordinal] > 0) })
                 engine = int("engine"); line = int("line"); station = int("station"); require(station <= Rules.STATIONS); way = num("way"); ints("aboard", aboard); doors = int("doors"); choice = m.getValue("choice").split(",").filter { it.isNotEmpty() }.map { Folk.valueOf(it) }
                 ints("craft", craft); ints("found", found); ints("tally", tallies); m.getValue("done").split(",").take(done.size).forEachIndexed { i, v -> done[i] = v == "1" }
-                most = int("most"); top = int("top"); hornRest = num("rest").toFloat(); boost = num("boost").toLong(); express = m.getValue("express").takeIf { it.isNotEmpty() }?.let { Express.valueOf(it) }; expressBack = num("back").toLong()
+                most = int("most"); top = int("top"); hornRest = num("rest").toFloat(); boost = num("boost").toLong(); express = m.getValue("express").takeIf { it.isNotEmpty() }?.let { Express.valueOf(it) }; expressBack = num("back").toLong(); expressWent = m["went"]?.toLongOrNull() ?: (expressBack - (express?.seconds ?: 0))
                 day = num("day").toLong(); ads = int("ads"); visit = int("visit"); greeted = m["greeted"] == "true"; last = num("last").toLong(); earned = num("earned"); pilots = m["pilots"] != "false"; m["coats"]?.split(",")?.take(4)?.forEachIndexed { i, v -> coats[i] = i == 0 || v == "1" }; coat = m["coat"]?.toIntOrNull()?.takeIf { it in 0..3 && coats[it] } ?: 0; m["given"]?.split(",")?.filterTo(given) { it.isNotEmpty() }
                 dice = Random(s.hashCode()); offer()
             }
