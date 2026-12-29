@@ -69,8 +69,8 @@ dependencies { for (abi in listOf("armeabi-v7a", "arm64-v8a", "x86_64")) for (pa
 val takeNatives = tasks.register<Natives>("takeNatives") { jars.from(natives) }
 androidComponents { onVariants { it.sources.jniLibs?.addGeneratedSourceDirectory(takeNatives, Natives::out) } }
 
-// An unsigned bundle cannot be uploaded, so stop early instead of handing one over.
+// An unsigned bundle cannot be uploaded, so stop early instead of handing one over. (-Punsigned: GitHub makes one on purpose, and tools/sign.sh signs it where the key is.)
 tasks.matching { it.name == "bundleRelease" }.configureEach {
-  val hasKey = signingFile.exists()
+  val hasKey = signingFile.exists() || project.hasProperty("unsigned")
   doFirst { if (!hasKey) throw GradleException("bundleRelease needs .keystore/release-signing.properties") }
 }

@@ -12,6 +12,17 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: ./gradlew :game:test :desktop:classes
+  # The bundle for Play without a signature: the key never leaves the computer it was made on (tools/sign.sh).
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: ./gradlew :app:bundleRelease -Punsigned
+      - uses: actions/upload-artifact@v4
+        with: { name: bundle, path: app/build/outputs/bundle/release/app-release.aab, retention-days: 30 }
   play:
     runs-on: ubuntu-latest
     timeout-minutes: 50
