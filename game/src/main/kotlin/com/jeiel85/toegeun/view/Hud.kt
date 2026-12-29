@@ -69,7 +69,8 @@ internal class Hud(private val g: Game) {
     }
 
     private fun body(x: Float, y: Float, tall: Float = CARD): Float { val wide = min(ui.w - .4f, 11f); ui.paper(x - wide / 2, y, wide, tall); return x - wide / 2 }
-    private fun times(x: Float, y: Float) { for ((k, n) in listOf(1 to "×1", 10 to "×10", 0 to "최대").withIndex()) { val cx = x + (k - 1) * 1.0f; val on = g.many == n.first; val p = ui.spot(n.second, cx - .48f, y - .30f, .96f, .60f) { g.many = n.first }; kit.card(cx - .46f, y - .27f, .92f, .54f, ui.px, if (on) Ink.TEAL else Ink.SAND, if (on) 1f else .6f + .4f * p, round = .55f); ui.words(n.second, cx, y, .32f, if (on) Ink.PAPER else Ink.NIGHT) } }
+    /** How many at once. (Not in the first minute: there is no use for it yet, and the first hint stands there.) */
+    private fun times(x: Float, y: Float) { if (r.line == 0 && r.train.size == 1 && r.level[0] < 5) return; for ((k, n) in listOf(1 to "×1", 10 to "×10", 0 to "최대").withIndex()) { val cx = x + (k - 1) * 1.0f; val on = g.many == n.first; val p = ui.spot(n.second, cx - .48f, y - .30f, .96f, .60f) { g.many = n.first }; kit.card(cx - .46f, y - .27f, .92f, .54f, ui.px, if (on) Ink.TEAL else Ink.SAND, if (on) 1f else .6f + .4f * p, round = .55f); ui.words(n.second, cx, y, .32f, if (on) Ink.PAPER else Ink.NIGHT) } }
     private fun car(x: Float, y: Float, i: Int) {
         val c = r.train[i]; val l = r.level[c.ordinal]; val left = body(x, y) + .38f; val right = 2 * x - left; val m = Order.of(r.train)[i]
         val w = ui.title(Words.name(c), left, y + 2.52f, .62f, Ink.NIGHT, Align.left); ui.words("${l}단계", left + w + .18f, y + 2.47f, .36f, Ink.TEAL, Align.left)
