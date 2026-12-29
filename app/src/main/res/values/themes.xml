@@ -1,0 +1,4 @@
+<resources>
+  <!-- The night of the studio's mark (Game.logo): what the system shows while the game starts runs into it without a white flash. -->
+  <style name="AppTheme" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">#0D1526</item></style>
+</resources>
