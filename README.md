@@ -1,6 +1,14 @@
-# 퇴근열차
+<img src="docs/icon.webp" width="112" align="right" alt="퇴근열차 아이콘">
+
+# 퇴근열차 — 방치형 게임
 
 일하는 동안에도 물 위를 달리는 밤 열차를 키우는 방치형 게임입니다. 하루에 몇 번, 30초씩 열어 칸을 고치고 이어 붙입니다.
+
+**[소개 페이지](https://jeiel85.github.io/toegeun/)** · [개인정보처리방침](https://jeiel85.github.io/toegeun/privacy.html)
+
+| 영어 이름 | 장르 | 기기 | 기술 | 상태 |
+|---|---|---|---|---|
+| Night Commute Train | 방치형 게임 | Android 8.0 이상 | Kotlin · libGDX | Google Play 비공개 테스트 제출 |
 
 - 패키지: `com.jeiel85.toegeun` (디버그는 `.debug`). 출시 준비 상태는 [docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)에 있습니다.
 - GitHub에는 소스만 있고 APK는 내지 않습니다. 코드와 그림의 권리는 모두 보유합니다([LICENSE](LICENSE)).
